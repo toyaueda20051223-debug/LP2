@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXFLOW — 中小企業の資金繰りを、翌日に変える</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== リセット & ベース ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy:      #0b1e3d;
+      --navy-lt:   #132a52;
+      --navy-dark: #060f1e;
+      --gold:      #c9a84c;
+      --gold-lt:   #e8d5a3;
+      --blue:      #1a6bff;
+      --blue-lt:   #4a8fff;
+      --white:     #ffffff;
+      --off-white: #f4f6fb;
+      --gray:      #6b7a99;
+      --gray-lt:   #e2e8f5;
+      --text:      #1a2540;
+      --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== ユーティリティ ===== */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+    .section-badge {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 5px 14px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+    .section-title span { color: var(--blue); }
+    .section-lead {
+      font-size: 0.95rem;
+      color: var(--gray);
+      line-height: 1.85;
+      max-width: 540px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 16px 36px;
+      border: none; cursor: pointer;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      background: var(--gold-lt);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(201,168,76,0.35);
+    }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 2px solid var(--navy);
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 14px 32px;
+      cursor: pointer; background: transparent;
+      transition: background 0.3s, color 0.3s, transform 0.3s;
+    }
+    .btn-outline:hover {
+      background: var(--navy);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    /* スクロールアニメーション */
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left {
+      opacity: 0; transform: translateX(-32px);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right {
+      opacity: 0; transform: translateX(32px);
+      transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ===== 固定ヘッダー ===== */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(11,30,61,0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0 40px;
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.05em;
+    }
+    .header-logo span { color: var(--gold); }
+    .header-nav {
+      display: flex; align-items: center; gap: 32px;
+    }
+    .header-nav a {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.65);
+      font-weight: 500;
+      transition: color 0.3s;
+      letter-spacing: 0.05em;
+    }
+    .header-nav a:hover { color: var(--white); }
+    .header-cta {
+      background: var(--gold);
+      color: var(--navy-dark) !important;
+      font-weight: 700 !important;
+      font-size: 0.8rem !important;
+      padding: 9px 22px;
+      transition: background 0.3s !important;
+    }
+    .header-cta:hover { background: var(--gold-lt) !important; color: var(--navy-dark) !important; }
+
+    /* モバイルハンバーガー */
+    .header-hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 8px;
+    }
+    .header-hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--white);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    /* ===== ヒーロー ===== */
+    #hero {
+      min-height: 100vh;
+      background: var(--navy-dark);
+      position: relative;
+      display: flex; align-items: center;
+      padding-top: 68px;
+      overflow: hidden;
+    }
+    /* グリッドパターン */
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    /* ブルーグロー */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: -20%; right: -10%;
+      width: 60%; height: 80%;
+      background: radial-gradient(ellipse, rgba(26,107,255,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-gold-glow {
+      position: absolute;
+      bottom: -10%; left: -10%;
+      width: 50%; height: 60%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      padding: 80px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.35);
+      color: var(--gold-lt);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      padding: 6px 14px;
+      margin-bottom: 28px;
+      text-transform: uppercase;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .hero-title {
+      font-size: clamp(2rem, 4.5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--white);
+      margin-bottom: 24px;
+      letter-spacing: -0.01em;
+    }
+    .hero-title .accent { color: var(--gold); }
+    .hero-title .blue { color: #5a9fff; }
+    .hero-lead {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.85;
+      margin-bottom: 36px;
+      max-width: 460px;
+    }
+    .hero-cta-group {
+      display: flex; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .hero-trust {
+      display: flex; gap: 24px; flex-wrap: wrap;
+    }
+    .hero-trust-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+    }
+    .hero-trust-item svg { fill: var(--gold); width: 14px; flex-shrink: 0; }
+
+    /* ヒーロー右：KPIカード */
+    .hero-visual {
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .kpi-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      padding: 24px 28px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(201,168,76,0.3);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--gold);
+    }
+    .kpi-card.blue::before { background: var(--blue); }
+    .kpi-card.teal::before { background: #00c6a7; }
+    .kpi-label {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .kpi-value span { font-size: 1rem; font-weight: 400; color: rgba(255,255,255,0.5); margin-left: 4px; }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.35);
+    }
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ===== 課題セクション ===== */
+    #problem {
+      background: var(--off-white);
+      padding: 100px 0;
+    }
+    .problem-header { text-align: center; margin-bottom: 60px; }
+    .problem-header .section-lead { margin: 0 auto; }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .problem-item {
+      background: var(--white);
+      padding: 36px 32px;
+      position: relative;
+      transition: box-shadow 0.3s;
+    }
+    .problem-item:hover { box-shadow: 0 8px 40px rgba(11,30,61,0.1); }
+    .problem-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: rgba(11,30,61,0.06);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .problem-icon {
+      width: 44px; height: 44px;
+      background: rgba(26,107,255,0.08);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .problem-icon svg { fill: var(--blue); width: 20px; }
+    .problem-item h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .problem-item p {
+      font-size: 0.82rem;
+      color: var(--gray);
+      line-height: 1.8;
+    }
+    .problem-arrow {
+      text-align: center;
+      padding: 48px 0;
+    }
+    .problem-arrow svg { fill: var(--gold); width: 32px; opacity: 0.6; }
+    .problem-solution {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-lt) 100%);
+      padding: 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .problem-solution::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .problem-solution p {
+      position: relative;
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.6;
+    }
+    .problem-solution p span { color: var(--gold); }
+
+    /* ===== サービス概要 ===== */
+    #service {
+      padding: 100px 0;
+      background: var(--white);
+    }
+    .service-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .service-visual {
+      position: relative;
+    }
+    .service-main-card {
+      background: var(--navy);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-main-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--blue));
+    }
+    .service-main-card::after {
+      content: '';
+      position: absolute; bottom: -30px; right: -30px;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+    }
+    .service-card-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .service-card-amount {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .service-card-amount span { font-size: 1.2rem; font-weight: 400; }
+    .service-card-desc {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 28px;
+    }
+    .service-card-steps {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .step-row {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .step-dot {
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%; flex-shrink: 0;
+    }
+    .step-text {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.7);
+    }
+    /* フローティングバッジ */
+    .service-badge {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      box-shadow: 0 8px 32px rgba(201,168,76,0.4);
+    }
+    .service-badge .big { font-size: 1.4rem; line-height: 1; }
+    .service-badge .small { font-size: 0.55rem; letter-spacing: 0.05em; margin-top: 4px; }
+
+    .service-text {}
+    .service-text .section-lead { margin-bottom: 32px; }
+    .service-points {
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .service-point {
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .service-point-icon {
+      width: 40px; height: 40px;
+      background: rgba(26,107,255,0.08);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .service-point-icon svg { fill: var(--blue); width: 18px; }
+    .service-point h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .service-point p { font-size: 0.82rem; color: var(--gray); line-height: 1.7; }
+
+    /* ===== 強み3点 ===== */
+    #features {
+      padding: 100px 0;
+      background: var(--navy-dark);
+      position: relative;
+      overflow: hidden;
+    }
+    #features::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .features-header { text-align: center; margin-bottom: 60px; }
+    .features-header .section-title { color: var(--white); }
+    .features-header .section-lead { color: rgba(255,255,255,0.45); margin: 0 auto; text-align: center; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(201,168,76,0.35);
+      background: rgba(255,255,255,0.06);
+    }
+    .feature-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s var(--ease);
+    }
+    .feature-card:hover::after { transform: scaleX(1); }
+    .feature-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 4rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.04);
+      line-height: 1;
+      position: absolute; top: 16px; right: 24px;
+    }
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+    .feature-icon svg { fill: var(--gold); width: 24px; }
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .feature-card h3 em {
+      font-style: normal;
+      color: var(--gold);
+    }
+    .feature-card p {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.8;
+    }
+
+    /* ===== 実績数字 ===== */
+    #numbers {
+      padding: 80px 0;
+      background: var(--gold);
+    }
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .number-item {
+      padding: 40px 32px;
+      text-align: center;
+      border-right: 1px solid rgba(11,30,61,0.15);
+      position: relative;
+    }
+    .number-item:last-child { border-right: none; }
+    .number-val {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      color: var(--navy-dark);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .number-val .unit {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .number-label {
+      font-size: 0.8rem;
+      color: rgba(11,30,61,0.65);
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* ===== 利用の流れ ===== */
+    #flow {
+      padding: 100px 0;
+      background: var(--off-white);
+    }
+    .flow-header { text-align: center; margin-bottom: 64px; }
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+    }
+    /* 横つなぎ線 */
+    .flow-steps::before {
+      content: '';
+      position: absolute;
+      top: 36px; left: calc(12.5%); right: calc(12.5%);
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--blue));
+    }
+    .flow-step {
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+    }
+    .flow-step-num {
+      width: 72px; height: 72px;
+      background: var(--navy);
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+      position: relative; z-index: 1;
+    }
+    .flow-step h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .flow-step p {
+      font-size: 0.78rem;
+      color: var(--gray);
+      line-height: 1.75;
+    }
+    .flow-time {
+      margin-top: 10px;
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      padding: 3px 10px;
+    }
+
+    /* ===== FAQ ===== */
+    #faq {
+      padding: 100px 0;
+      background: var(--white);
+    }
+    .faq-header { text-align: center; margin-bottom: 56px; }
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex; flex-direction: column; gap: 0;
+      border-top: 1px solid var(--gray-lt);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--gray-lt);
+      overflow: hidden;
+    }
+    .faq-q {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0;
+      cursor: pointer;
+      gap: 16px;
+    }
+    .faq-q-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.5;
+    }
+    .faq-q-text::before {
+      content: 'Q.';
+      font-family: 'Montserrat', sans-serif;
+      color: var(--gold);
+      font-weight: 700;
+      margin-right: 10px;
+    }
+    .faq-toggle {
+      width: 28px; height: 28px;
+      border: 1px solid var(--gray-lt);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--gray);
+      font-size: 1.1rem;
+      transition: transform 0.3s, border-color 0.3s, color 0.3s;
+    }
+    .faq-item.open .faq-toggle {
+      transform: rotate(45deg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s var(--ease), padding 0.3s;
+    }
+    .faq-item.open .faq-a { max-height: 200px; padding-bottom: 20px; }
+    .faq-a p {
+      font-size: 0.87rem;
+      color: var(--gray);
+      line-height: 1.85;
+      padding-left: 28px;
+    }
+    .faq-a p::before {
+      content: 'A. ';
+      font-family: 'Montserrat', sans-serif;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* ===== お問い合わせフォーム ===== */
+    #contact {
+      padding: 100px 0;
+      background: linear-gradient(160deg, var(--navy) 0%, var(--navy-dark) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    #contact::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    #contact::after {
+      content: '';
+      position: absolute; top: -20%; right: -10%;
+      width: 50%; height: 70%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 65%);
+    }
+    .contact-inner {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 80px;
+      align-items: flex-start;
+    }
+    .contact-text {}
+    .contact-text .section-title { color: var(--white); }
+    .contact-text .section-lead { color: rgba(255,255,255,0.45); margin-bottom: 36px; }
+    .contact-trust-list {
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .contact-trust-item {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.55);
+    }
+    .contact-trust-item svg { fill: var(--gold); width: 16px; flex-shrink: 0; }
+
+    /* フォーム */
+    .contact-form {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 44px;
+      backdrop-filter: blur(8px);
+    }
+    .contact-form h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+    .form-group label .req {
+      color: var(--gold);
+      margin-left: 4px;
+      font-size: 0.65rem;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--white);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.88rem;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.3s, background 0.3s;
+      -webkit-appearance: none;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,0.25); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      background: rgba(255,255,255,0.08);
+    }
+    .form-group select {
+      cursor: pointer;
+    }
+    .form-group select option { background: var(--navy); color: var(--white); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-privacy {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.3);
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+    .form-privacy a { color: rgba(201,168,76,0.8); text-decoration: underline; }
+    .form-submit {
+      width: 100%;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 16px;
+      border: none; cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .form-submit:hover {
+      background: var(--gold-lt);
+      transform: translateY(-1px);
+    }
+    /* 送信成功 */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .form-success.show { display: block; }
+    .form-success svg { fill: var(--gold); width: 48px; margin: 0 auto 16px; }
+    .form-success h4 { color: var(--white); font-size: 1.1rem; margin-bottom: 8px; }
+    .form-success p { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+    /* ===== フッター ===== */
+    footer {
+      background: var(--navy-dark);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 48px 40px 32px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 24px;
+    }
+    .footer-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-links {
+      display: flex; gap: 28px; flex-wrap: wrap;
+    }
+    .footer-links a {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.35);
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: rgba(255,255,255,0.7); }
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.2);
+    }
+    .footer-legal {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.2);
+      line-height: 1.7;
+    }
+
+    /* ===== スティッキーCTA（モバイル） ===== */
+    .sticky-cta {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 150;
+      padding: 12px 20px;
+      background: var(--navy);
+      border-top: 2px solid var(--gold);
+    }
+    .sticky-cta a {
+      display: block;
+      text-align: center;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 14px;
+    }
+
+    /* ===== レスポンシブ ===== */
+    @media (max-width: 1024px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+      .hero-visual { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; }
+      .kpi-row { display: contents; }
+      .service-inner { grid-template-columns: 1fr; gap: 48px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .numbers-grid { grid-template-columns: 1fr 1fr; }
+      .number-item:nth-child(2) { border-right: none; }
+      .number-item:nth-child(3) { border-top: 1px solid rgba(11,30,61,0.15); }
+      .flow-steps { grid-template-columns: 1fr 1fr; }
+      .flow-steps::before { display: none; }
+      .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+      header { padding: 0 20px; }
+      .header-nav { display: none; }
+      .header-hamburger { display: flex; }
+      #hero { min-height: auto; }
+      .hero-inner { padding: 60px 20px; }
+      .hero-visual { grid-template-columns: 1fr; }
+      .problem-grid { grid-template-columns: 1fr; gap: 2px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .numbers-grid { grid-template-columns: 1fr 1fr; }
+      .flow-steps { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .contact-form { padding: 28px 20px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+      .sticky-cta { display: block; }
+      body { padding-bottom: 72px; }
+    }
+    @media (max-width: 480px) {
+      .numbers-grid { grid-template-columns: 1fr; }
+      .number-item { border-right: none; border-bottom: 1px solid rgba(11,30,61,0.15); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="header-logo">NEX<span>FLOW</span></div>
+    <nav class="header-nav">
+      <a href="#service">サービス</a>
+      <a href="#features">特徴</a>
+      <a href="#flow">ご利用の流れ</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="header-cta">無料相談する</a>
+    </nav>
+    <div class="header-hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- ヒーロー -->
+  <section id="hero">
+    <div class="hero-gold-glow"></div>
+    <div class="hero-inner">
+      <!-- 左：テキスト -->
+      <div>
+        <div class="hero-tag">新規受付中 — ベータプログラム</div>
+        <h1 class="hero-title">
+          売掛金を<br>
+          <span class="accent">最短翌日</span>に<br>
+          キャッシュへ変える
+        </h1>
+        <p class="hero-lead">
+          中小企業の資金繰り問題を、NEXFLOWが解決します。<br>
+          書類不要・担保不要・オンライン完結。<br>
+          審査通過率<strong style="color:var(--gold-lt)">92%</strong>の新世代ファイナンスサービス。
+        </p>
+        <div class="hero-cta-group">
+          <a href="#contact" class="btn-primary">
+            <svg viewBox="0 0 24 24" style="fill:var(--navy-dark);width:16px"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            無料で相談する
+          </a>
+          <a href="#service" class="btn-outline">サービス詳細を見る</a>
+        </div>
+        <div class="hero-trust">
+          <div class="hero-trust-item">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+            セキュリティ万全
+          </div>
+          <div class="hero-trust-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            初期費用0円
+          </div>
+          <div class="hero-trust-item">
+            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+            最短翌日着金
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：KPIカード -->
+      <div class="hero-visual">
+        <div class="kpi-card">
+          <div class="kpi-label">Average Funding Amount</div>
+          <div class="kpi-value">¥1,200<span>万円</span></div>
+          <div class="kpi-sub">累計調達額 平均（2024年度）</div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card blue">
+            <div class="kpi-label">Approval Rate</div>
+            <div class="kpi-value">92<span>%</span></div>
+            <div class="kpi-sub">審査通過率</div>
+          </div>
+          <div class="kpi-card teal">
+            <div class="kpi-label">Funding Speed</div>
+            <div class="kpi-value">翌<span>営業日</span></div>
+            <div class="kpi-sub">最短着金スピード</div>
+          </div>
+        </div>
+        <div class="kpi-card" style="border-color:rgba(201,168,76,0.2)">
+          <div class="kpi-label">Fee Rate</div>
+          <div class="kpi-value">2.0<span>%〜</span></div>
+          <div class="kpi-sub">業界最安水準の手数料率</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 課題 -->
+  <section id="problem">
+    <div class="container">
+      <div class="problem-header">
+        <div class="section-badge reveal">中小企業の現実</div>
+        <h2 class="section-title reveal">こんな資金繰りの悩み、<br>抱えていませんか？</h2>
+        <p class="section-lead reveal">多くの中小企業が、資金調達の壁によって事業の成長機会を失っています。</p>
+      </div>
+      <div class="problem-grid">
+        <div class="problem-item reveal">
+          <div class="problem-num">01</div>
+          <div class="problem-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          </div>
+          <h3>入金サイクルが長く<br>手元資金が不足する</h3>
+          <p>請求から入金まで30〜90日。その間の仕入れや人件費が重くのしかかります。</p>
+        </div>
+        <div class="problem-item reveal">
+          <div class="problem-num">02</div>
+          <div class="problem-icon">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 10l-9 7z"/></svg>
+          </div>
+          <h3>銀行融資の審査に<br>時間と書類が必要</h3>
+          <p>銀行の審査は数週間〜数ヶ月。急ぎの資金ニーズには間に合わないことがほとんど。</p>
+        </div>
+        <div class="problem-item reveal">
+          <div class="problem-num">03</div>
+          <div class="problem-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3>担保・保証人が<br>用意できない</h3>
+          <p>創業期・成長期の企業は不動産担保や保証人の確保が難しく、融資の間口が狭い。</p>
+        </div>
+      </div>
+      <div class="problem-arrow reveal">
+        <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+      </div>
+      <div class="problem-solution reveal">
+        <p>
+          NEXFLOWなら、<span>売掛金（請求書）を担保</span>に<br>
+          <span>最短翌営業日・書類不要・オンライン完結</span>で資金調達できます
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- サービス概要 -->
+  <section id="service">
+    <div class="container">
+      <div class="service-inner">
+        <div class="service-visual reveal-left">
+          <div class="service-main-card">
+            <div class="service-card-label">Funding Simulation</div>
+            <div class="service-card-amount">¥<span> </span>500<span>万円</span></div>
+            <div class="service-card-desc">500万円の売掛金を即日現金化した場合</div>
+            <div class="service-card-steps">
+              <div class="step-row">
+                <div class="step-dot"></div>
+                <span class="step-text">申込〜審査完了：最短2時間</span>
+              </div>
+              <div class="step-row">
+                <div class="step-dot"></div>
+                <span class="step-text">手数料：¥100,000（2%の場合）</span>
+              </div>
+              <div class="step-row">
+                <div class="step-dot"></div>
+                <span class="step-text">受取金額：¥4,900,000</span>
+              </div>
+              <div class="step-row">
+                <div class="step-dot"></div>
+                <span class="step-text">着金日：翌営業日</span>
+              </div>
+            </div>
+          </div>
+          <div class="service-badge">
+            <span class="big">無料</span>
+            <span class="small">査定・相談</span>
+          </div>
+        </div>
+        <div class="service-text reveal-right">
+          <div class="section-badge">Service Overview</div>
+          <h2 class="section-title">請求書1枚で、<br>資金調達が<span>完結</span>する</h2>
+          <p class="section-lead">NEXFLOWは、企業間の売掛債権を活用したオンライン完結型ファイナンスサービスです。審査から着金まで最短翌営業日。中小企業の資金繰りをスピーディーに解決します。</p>
+          <div class="service-points">
+            <div class="service-point">
+              <div class="service-point-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.34C18 2.54 15.46 0 12.34 0c-1.64 0-3.09.79-4.07 2H12c1.66 0 3 1.34 3 3v.06C14.35 5.03 13.17 5 12 5H7.5C5.57 5 4 6.57 4 8.5v10c0 1.93 1.57 3.5 3.5 3.5h9c1.93 0 3.5-1.57 3.5-3.5V9c0-1.66-1.34-3-3-3z"/></svg>
+              </div>
+              <div>
+                <h4>書類提出・来店一切不要</h4>
+                <p>スマホやPCから必要情報を入力するだけ。複雑な書類準備は不要です。</p>
+              </div>
+            </div>
+            <div class="service-point">
+              <div class="service-point-icon">
+                <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+              </div>
+              <div>
+                <h4>審査スピード業界最速水準</h4>
+                <p>AI審査システムを活用。最短2時間で審査結果をご連絡します。</p>
+              </div>
+            </div>
+            <div class="service-point">
+              <div class="service-point-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+              </div>
+              <div>
+                <h4>担保・保証人不要</h4>
+                <p>売掛金（請求書）が担保代わりとなるため、不動産や個人保証は不要です。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 強み3点 -->
+  <section id="features">
+    <div class="container">
+      <div class="features-header">
+        <div class="section-badge reveal">Why NEXFLOW</div>
+        <h2 class="section-title reveal">選ばれる<em style="font-style:normal;color:var(--gold)">3つ</em>の理由</h2>
+        <p class="section-lead reveal">従来の金融サービスとは一線を画す、NEXFLOWならではの強み。</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-num">01</div>
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93 0 3.21-1.81 6-4.72 7.28L13 17v5h5l-1.22-1.22C19.91 19.07 22 15.76 22 12c0-5.18-3.95-9.45-9-9.95zM11 2.05C5.95 2.55 2 6.82 2 12c0 3.76 2.09 7.07 5.22 8.78L6 22h5V2.05z"/></svg>
+          </div>
+          <h3>最短<em>翌営業日</em>着金</h3>
+          <p>申込から着金まで最短翌営業日。急な資金ニーズにも即座に対応します。AIによる自動審査で、人手を介さない高速処理を実現しました。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-num">02</div>
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+          </div>
+          <h3><em>2%〜</em>の業界最安水準</h3>
+          <p>業界最安水準の手数料2%〜。隠れたコストは一切なく、シミュレーターで事前に総コストを確認してから申込が可能です。</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-num">03</div>
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+          </div>
+          <h3>創業<em>1年未満</em>でも対応可能</h3>
+          <p>決算書・税務申告書は不要。売掛先の信用力を重視するため、業歴が短い企業でも審査通過率92%を実現しています。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 実績数字 -->
+  <section id="numbers">
+    <div class="container">
+      <div class="numbers-grid">
+        <div class="number-item reveal">
+          <div class="number-val">1,200<span class="unit">社+</span></div>
+          <div class="number-label">累計利用企業数</div>
+        </div>
+        <div class="number-item reveal">
+          <div class="number-val">92<span class="unit">%</span></div>
+          <div class="number-label">審査通過率<br>（2024年度）</div>
+        </div>
+        <div class="number-item reveal">
+          <div class="number-val">2<span class="unit">時間〜</span></div>
+          <div class="number-label">審査完了の<br>最短スピード</div>
+        </div>
+        <div class="number-item reveal">
+          <div class="number-val">2<span class="unit">%〜</span></div>
+          <div class="number-label">手数料率<br>（業界最安水準）</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 利用の流れ -->
+  <section id="flow">
+    <div class="container">
+      <div class="flow-header">
+        <div class="section-badge reveal">How It Works</div>
+        <h2 class="section-title reveal">ご利用の流れ</h2>
+        <p class="section-lead reveal" style="margin:0 auto;text-align:center">申込から着金まで、すべてオンラインで完結します。</p>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step reveal">
+          <div class="flow-step-num">01</div>
+          <h3>無料相談<br>・お申込み</h3>
+          <p>フォームまたはお電話にて、必要情報をご入力ください。書類のアップロードも不要です。</p>
+          <span class="flow-time">約5分</span>
+        </div>
+        <div class="flow-step reveal">
+          <div class="flow-step-num">02</div>
+          <h3>AIによる<br>スピード審査</h3>
+          <p>売掛先の信用情報をもとにAIが審査。最短2時間でご連絡します。</p>
+          <span class="flow-time">最短2時間</span>
+        </div>
+        <div class="flow-step reveal">
+          <div class="flow-step-num">03</div>
+          <h3>契約・<br>電子署名</h3>
+          <p>審査通過後、オンラインで電子契約を締結。来店や郵送は一切不要です。</p>
+          <span class="flow-time">当日完結</span>
+        </div>
+        <div class="flow-step reveal">
+          <div class="flow-step-num">04</div>
+          <h3>ご指定口座へ<br>着金</h3>
+          <p>契約完了後、翌営業日までにご指定の口座へ入金いたします。</p>
+          <span class="flow-time">翌営業日</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <div class="faq-header">
+        <div class="section-badge reveal">FAQ</div>
+        <h2 class="section-title reveal">よくある質問</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q">
+            <span class="faq-q-text">利用できる企業の条件はありますか？</span>
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-a">
+            <p>法人・個人事業主を問わず、売掛金（請求書）をお持ちの事業者様であればご利用いただけます。創業1年未満・赤字決算・税金未納でもご相談いただけます。まずはお気軽にお問い合わせください。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">
+            <span class="faq-q-text">審査で落ちることはありますか？</span>
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-a">
+            <p>審査の可否は売掛先（取引先）の信用力をもとに判断します。申込者様の信用情報よりも、売掛先の経営状況を重視するため、審査通過率は92%と高水準を維持しています。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">
+            <span class="faq-q-text">手数料はどのくらいかかりますか？</span>
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-a">
+            <p>手数料は売掛金額の2%〜となります（取引先・契約条件により変動）。事前のシミュレーターで正確なコストをご確認いただけます。初期費用・月額費用は一切かかりません。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">
+            <span class="faq-q-text">取引先（売掛先）に知られることはありますか？</span>
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-a">
+            <p>「2社間ファクタリング」の形式を採用しているため、取引先への通知は不要です。貴社と弊社間のみで契約が完結し、取引先に知られることはありません。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">
+            <span class="faq-q-text">いくらから利用できますか？</span>
+            <div class="faq-toggle">+</div>
+          </div>
+          <div class="faq-a">
+            <p>30万円〜5億円まで対応しております。金額の上限・下限についてもお気軽にご相談ください。大口案件については専任担当者がご対応いたします。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- お問い合わせ -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-inner">
+        <div class="contact-text">
+          <div class="section-badge reveal">Contact</div>
+          <h2 class="section-title reveal">まずは<span>無料相談</span>から<br>始めましょう</h2>
+          <p class="section-lead reveal">ご質問・ご相談はすべて無料です。専任の担当者が丁寧にご対応いたします。<br>お気軽にお問い合わせください。</p>
+          <div class="contact-trust-list reveal">
+            <div class="contact-trust-item">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              相談・査定はすべて無料
+            </div>
+            <div class="contact-trust-item">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              しつこい営業は一切しません
+            </div>
+            <div class="contact-trust-item">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              情報は厳重に管理・非開示
+            </div>
+            <div class="contact-trust-item">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              最短当日にご連絡いたします
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form reveal-right">
+          <h3>無料相談フォーム</h3>
+          <div id="formWrapper">
+            <form id="contactForm" onsubmit="handleSubmit(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>会社名<span class="req">必須</span></label>
+                  <input type="text" placeholder="株式会社〇〇" required>
+                </div>
+                <div class="form-group">
+                  <label>ご担当者名<span class="req">必須</span></label>
+                  <input type="text" placeholder="山田 太郎" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>メールアドレス<span class="req">必須</span></label>
+                  <input type="email" placeholder="mail@example.com" required>
+                </div>
+                <div class="form-group">
+                  <label>電話番号<span class="req">必須</span></label>
+                  <input type="tel" placeholder="03-0000-0000" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>ご希望の調達金額</label>
+                <select>
+                  <option value="">選択してください</option>
+                  <option>100万円未満</option>
+                  <option>100万〜500万円</option>
+                  <option>500万〜1,000万円</option>
+                  <option>1,000万〜5,000万円</option>
+                  <option>5,000万円以上</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ご相談内容</label>
+                <textarea placeholder="ご質問・ご要望などお気軽にご記入ください"></textarea>
+              </div>
+              <p class="form-privacy">
+                送信することで<a href="#">プライバシーポリシー</a>に同意したものとみなします。
+                取得した個人情報は、サービスのご提供およびご連絡の目的にのみ使用いたします。
+              </p>
+              <button type="submit" class="form-submit">無料で相談する →</button>
+            </form>
+            <div class="form-success" id="formSuccess">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              <h4>お問い合わせありがとうございます</h4>
+              <p>担当者より1営業日以内にご連絡いたします。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">NEX<span>FLOW</span></div>
+      <div class="footer-links">
+        <a href="#service">サービス概要</a>
+        <a href="#features">選ばれる理由</a>
+        <a href="#flow">ご利用の流れ</a>
+        <a href="#faq">よくある質問</a>
+        <a href="#contact">お問い合わせ</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 NEXFLOW Inc. All rights reserved.</p>
+      <p class="footer-legal">プライバシーポリシー ｜ 利用規約 ｜ 特定商取引法に基づく表記<br>本サービスは貸金業登録事業者が提供するサービスです。</p>
+    </div>
+  </footer>
+
+  <!-- モバイル スティッキーCTA -->
+  <div class="sticky-cta">
+    <a href="#contact">無料で相談する →</a>
+  </div>
+
+  <script>
+    /* ===== スクロールアニメーション ===== */
+    const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const siblings = [...entry.target.parentElement.querySelectorAll('.reveal, .reveal-left, .reveal-right')];
+        const idx = siblings.indexOf(entry.target);
+        setTimeout(() => entry.target.classList.add('visible'), idx * 100);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    /* ===== FAQ アコーディオン ===== */
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    /* ===== フォーム送信 ===== */
+    function handleSubmit(e) {
+      e.preventDefault();
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('formSuccess').classList.add('show');
+    }
+
+    /* ===== スムーズスクロール ===== */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          const offset = 68;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+
+    /* ===== ハンバーガー（モバイル） ===== */
+    document.getElementById('hamburger').addEventListener('click', function () {
+      const nav = document.querySelector('.header-nav');
+      const open = nav.style.display === 'flex';
+      nav.style.display = open ? 'none' : 'flex';
+      nav.style.flexDirection = 'column';
+      nav.style.position = 'fixed';
+      nav.style.top = '68px'; nav.style.left = '0'; nav.style.right = '0';
+      nav.style.background = 'var(--navy-dark)';
+      nav.style.padding = '20px 24px 28px';
+      nav.style.gap = '20px';
+      nav.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
+      const spans = this.querySelectorAll('span');
+      if (!open) {
+        spans[0].style.transform = 'translateY(7px) rotate(45deg)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'translateY(-7px) rotate(-45deg)';
+      } else {
+        spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      }
+    });
+
+    /* ナビリンク クリックでメニューを閉じる */
+    document.querySelectorAll('.header-nav a').forEach(a => {
+      a.addEventListener('click', () => {
+        const nav = document.querySelector('.header-nav');
+        if (window.innerWidth <= 768) {
+          nav.style.display = 'none';
+          document.querySelectorAll('.header-hamburger span').forEach(s => {
+            s.style.transform = ''; s.style.opacity = '';
+          });
+        }
+      });
+    });
+
+    /* ===== カウントアップアニメーション ===== */
+    function animateCount(el, target, suffix, duration = 1500) {
+      let start = 0;
+      const step = timestamp => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    const numberObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const items = [
+          { el: document.querySelectorAll('.number-val')[0], target: 1200, suffix: '社+' },
+          { el: document.querySelectorAll('.number-val')[1], target: 92,   suffix: '%' },
+          { el: document.querySelectorAll('.number-val')[2], target: 2,    suffix: '時間〜' },
+          { el: document.querySelectorAll('.number-val')[3], target: 2,    suffix: '%〜' },
+        ];
+        items.forEach(({ el, target, suffix }) => { if (el) animateCount(el, target, suffix); });
+        numberObserver.disconnect();
+      });
+    }, { threshold: 0.3 });
+    const numbersSection = document.getElementById('numbers');
+    if (numbersSection) numberObserver.observe(numbersSection);
+  </script>
+</body>
+</html>
